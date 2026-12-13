@@ -4,175 +4,594 @@
   "name": "Prana",
   "description": {
     "en": "Prana heat recovery ventilators: speed, mode, temperature, humidity, CO2",
-    "fr": "Intégration Prana pour Gladys Assistant.",
-    "de": "Prana-Integration für Gladys Assistant.",
-    "es": "Integración de Prana para Gladys Assistant."
+    "fr": "Ventilation Prana à récupération de chaleur : vitesse, mode, CO2, humidité",
+    "de": "Prana-Lüftung mit Wärmerückgewinnung: Stufe, Modus, Temperatur, Feuchte, CO2",
+    "es": "Ventilación Prana con recuperación de calor: velocidad, modo, CO2, humedad"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-prana:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-prana/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "The integration talks directly to your Prana unit on the local network: no account, no cloud. Give the unit a fixed IP address in your router.",
+        "fr": "L'intégration parle directement à votre unité Prana sur le réseau local : ni compte, ni cloud. Donnez-lui une adresse IP fixe dans votre box.",
+        "de": "Die Integration spricht direkt mit Ihrem Prana-Gerät im lokalen Netz: kein Konto, keine Cloud. Geben Sie dem Gerät im Router eine feste IP-Adresse.",
+        "es": "La integración habla directamente con su unidad Prana en la red local: sin cuenta ni nube. Asigne a la unidad una dirección IP fija en su router."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "IP address",
+        "fr": "Adresse IP",
+        "de": "IP-Adresse",
+        "es": "Dirección IP"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "IP address (or host name) of the Prana unit on your network.",
+        "fr": "Adresse IP (ou nom d'hôte) de l'unité Prana sur votre réseau.",
+        "de": "IP-Adresse (oder Hostname) des Prana-Geräts in Ihrem Netzwerk.",
+        "es": "Dirección IP (o nombre de host) de la unidad Prana en su red."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the unit is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de l'unité, en secondes (une minute minimum).",
+        "de": "Wie oft das Gerät gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se lee la unidad, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
+    },
+    {
+      "key": "co2_alert_threshold",
+      "type": "number",
+      "label": {
+        "en": "CO2 alert threshold (ppm)",
+        "fr": "Seuil d'alerte CO2 (ppm)",
+        "de": "CO2-Alarmschwelle (ppm)",
+        "es": "Umbral de alerta de CO2 (ppm)"
+      },
+      "description": {
+        "en": "Above this level, the \"CO2 threshold exceeded\" scene trigger fires.",
+        "fr": "Au-dessus de ce niveau, le déclencheur de scène « Seuil de CO2 dépassé » se déclenche.",
+        "de": "Über diesem Wert löst der Szenen-Auslöser „CO2-Schwelle überschritten“ aus.",
+        "es": "Por encima de este nivel se activa el disparador de escena «Umbral de CO2 superado»."
+      },
+      "required": false,
+      "default": 1000,
+      "min": 400,
+      "max": 5000
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "co2_threshold_exceeded",
+      "label": {
+        "en": "CO2 threshold exceeded",
+        "fr": "Seuil de CO2 dépassé",
+        "de": "CO2-Schwelle überschritten",
+        "es": "Umbral de CO2 superado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The CO2 level rose above the alert threshold of the configuration.",
+        "fr": "Le niveau de CO2 a dépassé le seuil d'alerte de la configuration.",
+        "de": "Der CO2-Wert ist über die Alarmschwelle der Konfiguration gestiegen.",
+        "es": "El nivel de CO2 superó el umbral de alerta de la configuración."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "co2",
+          "type": "number",
+          "label": {
+            "en": "CO2 (ppm)",
+            "fr": "CO2 (ppm)",
+            "de": "CO2 (ppm)",
+            "es": "CO2 (ppm)"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "threshold",
+          "type": "number",
+          "label": {
+            "en": "Threshold (ppm)",
+            "fr": "Seuil (ppm)",
+            "de": "Schwelle (ppm)",
+            "es": "Umbral (ppm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mode_changed",
+      "label": {
+        "en": "Mode changed",
+        "fr": "Mode modifié",
+        "de": "Modus geändert",
+        "es": "Modo cambiado"
+      },
+      "description": {
+        "en": "A mode of the unit was turned on or off (from the remote, the app or the unit).",
+        "fr": "Un mode de l'unité a été activé ou désactivé (télécommande, appli ou unité).",
+        "de": "Ein Modus des Geräts wurde ein- oder ausgeschaltet (Fernbedienung, App, Gerät).",
+        "es": "Se activó o desactivó un modo de la unidad (mando, app o la propia unidad)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            },
+            {
+              "value": "auto_plus",
+              "label": {
+                "en": "Auto+",
+                "fr": "Auto+",
+                "de": "Auto+",
+                "es": "Auto+"
+              }
+            },
+            {
+              "value": "winter",
+              "label": {
+                "en": "Winter",
+                "fr": "Hiver",
+                "de": "Winter",
+                "es": "Invierno"
+              }
+            },
+            {
+              "value": "night",
+              "label": {
+                "en": "Night",
+                "fr": "Nuit",
+                "de": "Nacht",
+                "es": "Noche"
+              }
+            },
+            {
+              "value": "boost",
+              "label": {
+                "en": "Boost",
+                "fr": "Boost",
+                "de": "Boost",
+                "es": "Boost"
+              }
+            },
+            {
+              "value": "heater",
+              "label": {
+                "en": "Heater",
+                "fr": "Chauffage",
+                "de": "Heizung",
+                "es": "Calefactor"
+              }
+            },
+            {
+              "value": "bound",
+              "label": {
+                "en": "Bound fans",
+                "fr": "Ventilateurs liés",
+                "de": "Gekoppelte Lüfter",
+                "es": "Ventiladores unidos"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "mode",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          }
+        },
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Turned on",
+            "fr": "Activé",
+            "de": "Eingeschaltet",
+            "es": "Activado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_offline",
+      "label": {
+        "en": "Unit unreachable",
+        "fr": "Unité injoignable",
+        "de": "Gerät nicht erreichbar",
+        "es": "Unidad inaccesible"
+      },
+      "description": {
+        "en": "The unit stopped answering on the local network.",
+        "fr": "L'unité ne répond plus sur le réseau local.",
+        "de": "Das Gerät antwortet im lokalen Netz nicht mehr.",
+        "es": "La unidad dejó de responder en la red local."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Unit",
+            "fr": "Unité",
+            "de": "Gerät",
+            "es": "Unidad"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_mode",
+      "label": {
+        "en": "Set a mode",
+        "fr": "Régler un mode",
+        "de": "Modus einstellen",
+        "es": "Ajustar un modo"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Turn a mode of the unit on or off (night, boost, winter...).",
+        "fr": "Active ou désactive un mode de l'unité (nuit, boost, hiver...).",
+        "de": "Schaltet einen Modus des Geräts ein oder aus (Nacht, Boost, Winter ...).",
+        "es": "Activa o desactiva un modo de la unidad (noche, boost, invierno...)."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "auto",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Auto",
+                "es": "Auto"
+              }
+            },
+            {
+              "value": "auto_plus",
+              "label": {
+                "en": "Auto+",
+                "fr": "Auto+",
+                "de": "Auto+",
+                "es": "Auto+"
+              }
+            },
+            {
+              "value": "winter",
+              "label": {
+                "en": "Winter",
+                "fr": "Hiver",
+                "de": "Winter",
+                "es": "Invierno"
+              }
+            },
+            {
+              "value": "night",
+              "label": {
+                "en": "Night",
+                "fr": "Nuit",
+                "de": "Nacht",
+                "es": "Noche"
+              }
+            },
+            {
+              "value": "boost",
+              "label": {
+                "en": "Boost",
+                "fr": "Boost",
+                "de": "Boost",
+                "es": "Boost"
+              }
+            },
+            {
+              "value": "heater",
+              "label": {
+                "en": "Heater",
+                "fr": "Chauffage",
+                "de": "Heizung",
+                "es": "Calefactor"
+              }
+            },
+            {
+              "value": "bound",
+              "label": {
+                "en": "Bound fans",
+                "fr": "Ventilateurs liés",
+                "de": "Gekoppelte Lüfter",
+                "es": "Ventiladores unidos"
+              }
+            }
+          ]
+        },
+        {
+          "key": "enabled",
+          "type": "boolean",
+          "label": {
+            "en": "Turn on",
+            "fr": "Activer",
+            "de": "Einschalten",
+            "es": "Activar"
+          },
+          "required": false,
+          "default": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "enabled",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Mode is on",
+            "fr": "Mode actif",
+            "de": "Modus aktiv",
+            "es": "Modo activo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_fan_speed",
+      "label": {
+        "en": "Set the fan speed",
+        "fr": "Régler la vitesse",
+        "de": "Lüfterstufe einstellen",
+        "es": "Ajustar la velocidad"
+      },
+      "description": {
+        "en": "Set the speed step of the supply and/or extract fan (0 turns it off).",
+        "fr": "Règle la vitesse du ventilateur de soufflage et/ou d'extraction (0 l'éteint).",
+        "de": "Stellt die Stufe von Zuluft- und/oder Abluftlüfter ein (0 schaltet aus).",
+        "es": "Ajusta la velocidad del ventilador de impulsión y/o extracción (0 lo apaga)."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "fan",
+          "type": "select",
+          "label": {
+            "en": "Fan",
+            "fr": "Ventilateur",
+            "de": "Lüfter",
+            "es": "Ventilador"
+          },
+          "required": false,
+          "default": "both",
+          "options": [
+            {
+              "value": "both",
+              "label": {
+                "en": "Both",
+                "fr": "Les deux",
+                "de": "Beide",
+                "es": "Ambos"
+              }
+            },
+            {
+              "value": "supply",
+              "label": {
+                "en": "Supply",
+                "fr": "Soufflage",
+                "de": "Zuluft",
+                "es": "Impulsión"
+              }
+            },
+            {
+              "value": "extract",
+              "label": {
+                "en": "Extract",
+                "fr": "Extraction",
+                "de": "Abluft",
+                "es": "Extracción"
+              }
+            }
+          ]
+        },
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed step",
+            "fr": "Vitesse",
+            "de": "Stufe",
+            "es": "Velocidad"
+          },
+          "required": true,
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "outputs": [
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed step",
+            "fr": "Vitesse",
+            "de": "Stufe",
+            "es": "Velocidad"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh",
+      "label": {
+        "en": "Read the unit now",
+        "fr": "Lire l'unité maintenant",
+        "de": "Gerät jetzt lesen",
+        "es": "Leer la unidad ahora"
+      },
+      "description": {
+        "en": "Read the unit right away and return its CO2, temperature and humidity.",
+        "fr": "Lit l'unité tout de suite et renvoie CO2, température et humidité.",
+        "de": "Liest das Gerät sofort und liefert CO2, Temperatur und Feuchte.",
+        "es": "Lee la unidad al instante y devuelve CO2, temperatura y humedad."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "co2",
+          "type": "number",
+          "label": {
+            "en": "CO2 (ppm)",
+            "fr": "CO2 (ppm)",
+            "de": "CO2 (ppm)",
+            "es": "CO2 (ppm)"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Inside temperature",
+            "fr": "Température intérieure",
+            "de": "Innentemperatur",
+            "es": "Temperatura interior"
+          }
+        },
+        {
+          "key": "humidity",
+          "type": "number",
+          "label": {
+            "en": "Humidity (%)",
+            "fr": "Humidité (%)",
+            "de": "Feuchte (%)",
+            "es": "Humedad (%)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "prana_status",
+      "label": {
+        "en": "Prana ventilation",
+        "fr": "Ventilation Prana",
+        "de": "Prana-Lüftung",
+        "es": "Ventilación Prana"
       },
-      "icon": "activity",
+      "description": {
+        "en": "CO2, temperature, humidity, fan speeds and night/boost shortcuts.",
+        "fr": "CO2, température, humidité, vitesses et raccourcis nuit/boost.",
+        "de": "CO2, Temperatur, Feuchte, Lüfterstufen und Nacht-/Boost-Tasten.",
+        "es": "CO2, temperatura, humedad, velocidades y atajos noche/boost."
+      },
+      "icon": "wind",
       "action_timeout_seconds": 15
     }
   ]

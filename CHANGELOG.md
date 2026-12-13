@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Prana integration, created from the Gladys JavaScript template.
+- First version of the Prana integration: local control (IP address, no cloud) of Prana heat recovery ventilators. Supply and extract fan speeds, modes (Auto, Auto+, Winter, Night, Boost, Heater, Bound fans), display brightness, and temperature, humidity, CO2, VOC and pressure sensors.
+- Scene triggers `co2_threshold_exceeded`, `mode_changed` and `device_offline`, scene actions `set_mode`, `set_fan_speed` and `refresh`, and the `prana_status` dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
+
+### Removed
+
+- The demo devices, weather provider and example scene entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-prana/commits/main
