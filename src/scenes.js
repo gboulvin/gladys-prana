@@ -1,41 +1,52 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions: operations a scene author places in a scene. Each one is
+// declared in the manifest `scene_actions` (key, fields, outputs) and handled
+// here by the same key; index.js registers them with `gladys.onSceneAction`.
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// A scene action never fires the scene trigger of its own effect (the device
+// module reads back silently after a command): a scene bound to that trigger
+// would loop through the integration.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { refresh, setFanSpeed, setMode } from './devices/prana.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+const outputsOf = (state) => {
+  const outputs = {};
+  if (state.co2 !== null) {
+    outputs.co2 = state.co2;
+  }
+  if (state.insideTemperature !== null) {
+    outputs.temperature = state.insideTemperature;
+  }
+  if (state.humidity !== null) {
+    outputs.humidity = state.humidity;
+  }
+  return outputs;
+};
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async set_mode(gladys, { fields, config }) {
+    logger.info(`Scene action set_mode <- ${fields.mode} ${fields.enabled}`);
+    const state = await setMode(gladys, config, fields.mode, fields.enabled !== false);
+    return { enabled: state.modes[fields.mode] };
+  },
+
+  async set_fan_speed(gladys, { fields, config }) {
+    logger.info(`Scene action set_fan_speed <- ${fields.fan} ${fields.speed}`);
+    const speed = Number(fields.speed);
+    if (!Number.isFinite(speed)) {
+      throw new Error('The speed must be a number');
+    }
+    await setFanSpeed(gladys, config, fields.fan ?? 'both', speed);
+    return { speed: Math.round(speed) };
+  },
+
+  async refresh(gladys, { config }) {
+    logger.info('Scene action refresh');
+    // A read, not a command: changes it reveals fire their triggers as usual.
+    return outputsOf(await refresh(gladys, config));
   },
 };
