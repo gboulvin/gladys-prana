@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
 ### Added
 
 - First version of the Prana integration: local control (IP address, no cloud) of Prana heat recovery ventilators. Supply and extract fan speeds, modes (Auto, Auto+, Winter, Night, Boost, Heater, Bound fans), display brightness, and temperature, humidity, CO2, VOC and pressure sensors.
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, weather provider and example scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-prana/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-prana/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-prana/releases/tag/v1.1.0
